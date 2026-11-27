@@ -130,12 +130,7 @@ function arm(side, ang, len1, len2, col, hand, t, jitter) {
     `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="22" fill="${hand}"/>`;
 }
 
-function hairBack(st, col) {
-  if (st === 'long') return `<path d="M -100 -560 Q -120 -400 -96 -330 L 96 -330 Q 120 -400 100 -560 Z" fill="${col}"/>`;
-  if (st === 'hood') return '';
-  return '';
-}
-function hairFront(st, col, t) {
+function hairFront(st, col) {
   switch (st) {
     case 'puffs': return [[-70, -600, 44], [-30, -628, 46], [16, -632, 46], [60, -612, 44], [-92, -556, 34], [90, -560, 34]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join('') + `<path d="M -90 -560 Q 0 -640 90 -560 L 86 -540 Q 0 -590 -86 -540 Z" fill="${col}"/>`;
     case 'short': return `<path d="M -92 -540 Q -96 -630 0 -632 Q 96 -630 92 -540 Q 60 -590 0 -585 Q -50 -590 -92 -540 Z" fill="${col}"/>`;
@@ -163,20 +158,20 @@ ART.person = (s, t) => {
     o += `<g transform="rotate(${sw.toFixed(1)} ${lx} -230)"><rect x="${lx - 30}" y="-235" width="60" height="215" rx="26" fill="${pants}"/><ellipse cx="${lx + 8}" cy="-16" rx="44" ry="20" fill="#22223a"/></g>`;
   o += `<g transform="translate(0 ${bob.toFixed(1)})">`;
   // torso (hoodie)
-  o += `<path d="M -98 -400 Q 0 -428 98 -400 Q 116 -300 92 -214 L -92 -214 Q -116 -300 -98 -400 Z" fill="${shirt}"/>`;
-  o += `<path d="M -98 -400 Q 0 -428 98 -400 Q 116 -300 92 -214 L -92 -214 Q -116 -300 -98 -400 Z" fill="url(#shade)"/>`;
+  const torso = 'M -98 -400 Q 0 -428 98 -400 Q 116 -300 92 -214 L -92 -214 Q -116 -300 -98 -400 Z';
+  o += `<path d="${torso}" fill="${shirt}"/><path d="${torso}" fill="url(#shade)"/>`;
   if (p.jersey) o += `<g transform="scale(${s.flip} 1)">${txt(0, -268, p.jersey, 110, '#fff', 800)}</g>`;
   else if (p.style !== 'suit') o += `<path d="M -40 -290 L 40 -290 L 34 -236 L -34 -236 Z" fill="${shadeCol(shirt, -.12)}"/><line x1="-14" y1="-404" x2="-18" y2="-340" stroke="#fff" stroke-width="5" opacity=".8"/><line x1="14" y1="-404" x2="18" y2="-340" stroke="#fff" stroke-width="5" opacity=".8"/>`;
   if (p.style === 'suit') o += `<path d="M -30 -410 L 0 -330 L 30 -410 Z" fill="#f5f5f5"/><path d="M -8 -380 L 8 -380 L 4 -300 L -4 -300 Z" fill="${p.tie || '#c0392b'}"/>`;
   if (p.badge) o += `<g transform="scale(${s.flip} 1)"><rect x="30" y="-360" width="56" height="34" rx="6" fill="#fff"/>${txt(58, -336, p.badge, 18, '#1d2140', 800)}</g>`;
   // neck + head
   o += `<rect x="-26" y="-450" width="52" height="60" rx="14" fill="${shade}"/>`;
-  o += hairBack(p.hair, hc);
+  if (p.hair === 'long') o += `<path d="M -100 -560 Q -120 -400 -96 -330 L 96 -330 Q 120 -400 100 -560 Z" fill="${hc}"/>`;
   if (p.hair === 'hood') o += `<path d="M -120 -520 Q -120 -660 0 -664 Q 120 -660 120 -520 Q 124 -440 90 -410 L -90 -410 Q -124 -440 -120 -520 Z" fill="${shadeCol(shirt, -.15)}"/>`;
   o += `<ellipse cx="-90" cy="-512" rx="16" ry="24" fill="${shade}"/><ellipse cx="90" cy="-512" rx="16" ry="24" fill="${shade}"/>`;
   o += `<circle cx="0" cy="-520" r="88" fill="${skin}"/>`;
   o += face(s, t, p);
-  o += hairFront(p.hair, hc, t);
+  o += hairFront(p.hair, hc);
   if (p.beard) o += `<path d="M -70 -500 Q -64 -420 0 -418 Q 64 -420 70 -500 Q 40 -456 0 -458 Q -40 -456 -70 -500 Z" fill="${hc}"/>`;
   // arms (drawn last so gestures sit in front of the body)
   o += arm(-1, ang[0], 112, 104, shirt, skin, t, s.pose === 'type') + arm(1, ang[1], 112, 104, shirt, skin, t, s.pose === 'type');
@@ -232,8 +227,7 @@ ART.robot = (s, t) => {
   if (s.talking) for (let i = 0; i < 7; i++) { const h = 6 + Math.abs(Math.sin(t * 14 + i * 1.3)) * 26; o += `<rect x="${-63 + i * 18}" y="${-392 - h / 2}" width="10" height="${h}" rx="4" fill="#5af0d0"/>`; }
   else o += `<rect x="-40" y="-396" width="80" height="8" rx="4" fill="#5af0d0" opacity=".7"/>`;
   if (p.label) o += txt(0, -205, p.label, 24, '#fff', 800);
-  const sw = Math.sin(t * 2.2 + (s.seed || 0)) * 6;
-  for (const sd of [-1, 1]) o += `<g transform="rotate(${sd * (14 + sw)} ${sd * 112} -300)"><rect x="${sd * 112 - 18}" y="-310" width="36" height="160" rx="18" fill="${shadeCol(col, -.35)}"/><circle cx="${sd * 112}" cy="-146" r="26" fill="${col}"/></g>`;
+  for (const sd of [-1, 1]) o += `<g transform="rotate(${sd * (14 + bob)} ${sd * 112} -300)"><rect x="${sd * 112 - 18}" y="-310" width="36" height="160" rx="18" fill="${shadeCol(col, -.35)}"/><circle cx="${sd * 112}" cy="-146" r="26" fill="${col}"/></g>`;
   o += `</g>`;
   if (p.meter != null) {
     const v = clamp(+p.meter);
