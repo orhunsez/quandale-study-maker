@@ -1,0 +1,239 @@
+# EPISODE 1 - The Name That Wasn't There  (privacy basics)
+# Edit freely: see README.md for every command. Lines starting with # are notes.
+title The Name That Wasn't There
+episode 1
+
+# ---- voices (Kokoro voice names) ----
+voice narrator af_heart
+voice quandale am_puck
+voice kaya af_bella
+voice deniz am_fenrir
+voice selin af_nicole
+voice leyla bf_emma
+voice hacker am_onyx
+voice model am_echo
+name kaya MS. KAYA
+name hacker ???
+name model THREADVAULT AI
+
+# ---- how the characters look ----
+look quandale type=person hair=puffs skin=#8a5a3b shirt=#f5b83d pants=#2b2d52 glasses=1
+look deniz type=person hair=short haircol=#2a1d14 skin=#d9a066 shirt=#3d7ea6 beard=1
+look selin type=person hair=long haircol=#5a2e1a skin=#e8b994 shirt=#a78bfa
+look leyla type=person hair=bun haircol=#2b1b12 skin=#c99572 shirt=#2f3b66 style=suit
+look hacker type=person hair=hood shirt=#2a2f4f skin=#b07a55
+look model type=robot col=#7c8cff label="ThreadVault AI"
+
+# ================= SCENE 1: the order =================
+scene office night
+cast quandale at 540 1600 pose=type scale=1.3
+prop desk desk at 540 1580 z=3
+prop lap laptop at 520 1270 z=4 scale=0.85
+prop phone phone at 830 1215 z=5 scale=0.9
+@phone shake 0.8
+@phone set from="Ms. Kaya" msg="The agency needs our customer data by 9 am. *Make it anonymous.* Thx!" mx=-600 my=-760 +0.3
+@quandale pose phone +0.4
+@quandale mood think +0.4
+kaya: The marketing agency needs our customer data by 9 am. Make it anonymous. Thanks! || The marketing agency needs our customer data by nine A M. Make it anonymous. Thanks!
+@quandale pose type
+@quandale mood happy
+@cam 540 1050 1.25 4
+narrator: This is Quandale. He has been a software developer for exactly nine days.
+@quandale mood smug
+narrator: Tonight, he is about to make one of the most common mistakes in data privacy. And he will feel very good about it.
+
+# ================= title card =================
+scene void purple
+prop ttl title at 540 900 kicker="EPISODE 1" text="The Name\nThat Wasn't There"
+wait 2.6
+
+# ================= SCENE 2: what's inside a row =================
+scene void purple
+prop csv panel at 540 820 w=940 h=330 title="customers.csv  ·  48,000 rows" mono=1 text="name       phone         age  district\nMert Y.    0532 *** **   43   Bornova\nAyse K.    0541 *** **   54   Karsiyaka\nCan D.     0555 *** **   27   Buca"
+narrator: Every row in this file is a person.
+@csv hide 0.5
+prop row cubes at 540 1000 labels="Name,Phone,Email,National ID,Birth date,Address,Age,District,Purchases"
+@row set spread=1 in=1.4 +0.2
+narrator: Zoom into one row, and it falls apart into little pieces of information.
+@row set glow=1 red="Name,Phone,Email,National ID,Birth date,Address" in=0.6
+pop PII | Any data that can identify a person: name, email, phone, address, ID number, birth date. | star +1.2
+pop Direct identifiers | Data that points to exactly one person on its own. +4.5
+narrator: Some of these pieces point straight at one person. A name. A phone number. An ID number.
+narrator: The red ones are obviously dangerous. The blue ones look harmless. Remember that word. Look.
+
+# ================= SCENE 3: the fix that isn't =================
+scene void purple
+prop row cubes at 540 700 labels="Name,Phone,Email,National ID,Birth date,Address,Age,District,Purchases" spread=1 glow=1 red="Name,Phone,Email,National ID,Birth date,Address"
+cast quandale at 230 1700 scale=0.95 pose=point mood=smug
+prop bin trash at 840 1660
+quandale: Names, phones, emails. Into the trash.
+@row set drop="Name,Phone,Email"
+wait 0.8
+@row set mask="National ID,Birth date,Address"
+pop Information masking | Hiding or blacking out fields. On its own, this is NOT anonymization. | star +0.6
+narrator: He blacks out the ID numbers, birth dates and addresses.
+prop swap label at 640 1200 z=6 text="Mert Y.  →  Customer #4471" size=44 col=#ffe08a
+pop Pseudonymization | Replacing identifiers with stand-ins. Re-identification is still possible. +0.8
+narrator: And he swaps every name for a code. Mert Y. becomes Customer 4471.
+@quandale pose cheer
+@quandale mood happy
+quandale: No names, no phones. Boom. Anonymous.
+pop De-identification | Removing or masking identifiers. A link back to the person is still possible. | star
+@quandale pose idle
+narrator: What Quandale just did has a name. And it is not anonymization.
+
+# ================= SCENE 4: the Messi problem =================
+scene stadium
+cast player person at 540 1430 scale=1.15 shirt=#7ec8f2 pants=#1d2140 hair=short haircol=#5a3a22 skin=#e2b48f beard=1 jersey=10 tag="Lionel Messi" tagmask=0 mood=happy pose=wave
+prop crowd crowd at 540 1950 n=9 rows=2 w=1150 z=5
+narrator: Here is a footballer. Let's hide his name.
+@player set tagmask=1 in=0.8
+@player pose idle
+wait 0.6
+prop l1 label at 240 820 text=Argentina col=#7ec8f2
+narrator: Now all we know is that he plays for Argentina,
+prop l2 label at 850 900 text="Number 10" col=#ffbe46
+narrator: wears number ten,
+prop l3 label at 230 1040 text=Barcelona col=#ff8fa3
+narrator: played for Barcelona,
+prop l4 label at 860 1110 text="Left foot" col=#7cf0b0
+narrator: and shoots with his left foot.
+@crowd set cheer=1
+prop shout burst at 320 1260 text=MESSI! z=6 scale=0.62
+@player mood happy
+@player pose cheer
+wait 1.4
+pop Quasi-identifiers | Age, location, club, a rare skill: harmless alone, identifying together. | star
+narrator: Nobody needs his name to know who it is. Hiding a name means nothing if the rest still describes one person.
+pop Messi example | Mask the name, keep the club and shirt number: still identifiable. De-identification, not anonymization. | star +1
+
+narrator: Football fans call that obvious. Privacy experts call it quasi-identifiers.
+
+# ================= SCENE 5: Deniz finds Mert =================
+scene office day
+prop coffee coffee at 900 1500 z=1
+cast quandale at 330 1640 scale=1.15 mood=happy pose=hold
+cast deniz at 1300 1640 scale=1.15 face=l
+@deniz walk 760 1640 1.8
+narrator: Next morning. Deniz, the senior developer, glances at Quandale's file.
+prop scr panel at 540 760 w=920 h=300 title="Filter: age = 43" mono=1 text="1,184 rows"
+@deniz pose point
+deniz: Age forty-three.
+@scr set title="Filter: age = 43 · district = Bornova" text="212 rows"
+deniz: Lives in Bornova.
+@scr set title="Filter: age = 43 · Bornova · size 52 football boots" text="*1 row*\nCustomer #4471   43   Bornova   size 52 boots"
+deniz: Bought size fifty-two football boots.
+@deniz pose shrug
+@quandale mood worried
+deniz: Bro. That's my neighbour Mert. There is only one of him.
+@quandale mood shock
+@quandale pose facepalm
+quandale: Oh.
+pop Re-identification | Linking "protected" data back to a real person. | star
+wait 1.0
+
+# ================= SCENE 6: the bridge =================
+scene sea
+prop isl1 island at 210 1150 label=Data col=#4caf6e
+prop isl2 island at 870 1150 label=People col=#e0a040
+prop br bridge at 540 1100 len=420 gap=yes scale=1.25
+narrator: Picture two islands. Your data on one side. Real people on the other.
+narrator: De-identification breaks the bridge between them. But it can be repaired.
+prop p1 label at 420 990 text=age size=34
+prop p2 label at 540 930 text=district size=34
+prop p3 label at 660 990 text=boots size=34
+narrator: A few planks, like an age, a district and a pair of boots, are enough to rebuild it.
+@br set gap=no
+@p1 move 470 1080 0.8
+@p2 move 540 1090 0.8
+@p3 move 610 1080 0.8
+@p1 hide 0.6 +0.6
+@p2 hide 0.6 +0.6
+@p3 hide 0.6 +0.6
+wait 1.2
+@br hide 0.8
+@isl2 move 1010 1150 2.0
+narrator: Anonymization is different. There is no bridge at all, and the sea is too wide to cross.
+pop Anonymization | Data that can never be linked back to a person. Know how it differs from de-identification! | star +0.5
+wait 0.6
+
+scene void teal
+prop grp group at 540 1250 n=5 hl=1 label="Mert" scale=1.25
+narrator: One way to get closer is to blur the details, until every person looks like several others.
+@grp set hl=0 label="Age 40–49 · Izmir" in=1.2
+narrator: Now Mert hides in a crowd of at least k people.
+pop k-anonymity | Generalize data so every person matches at least k−1 others.
+wait 1.0
+
+# ================= SCENE 7: meanwhile in HR =================
+scene office day
+cast selin at 360 1650 scale=1.15 pose=type
+prop desk2 desk at 360 1640 z=3 scale=0.95
+prop lap2 laptop at 360 1345 z=4 scale=0.75
+prop ai panel at 760 760 w=520 h=300 title="Free AI Chat" text="*2,000 CVs uploaded*\nRank these!" acc=#ff8fa3
+narrator: Across the office, Selin from HR has two thousand CVs to rank.
+@selin mood happy
+selin: I'll just paste them all into a free AI chatbot. Rank these!
+pop Accidental disclosure | Personal data leaves the company by mistake, like CVs pasted into an outside AI.
+wait 0.4
+
+scene void gold
+prop cvdoc cv at 330 1050 scale=0.9
+narrator: But every CV is an onion of personal data.
+@cvdoc set peel=1 in=1.6
+narrator: Direct identifiers on the outside. Then job history and salary. Then sensitive things like health, age and religion. And at the core, what an AI can guess: personality, and predicted performance.
+pop HR data layers | Direct identifiers → professional info → sensitive attributes → inferred info.
+narrator: Once those files sit on someone else's server, anyone who gets in there can read them.
+pop Unauthorized access | Someone who shouldn't reaches CVs, records or salaries.
+
+# ================= SCENE 8: the model talks =================
+scene server
+cast model at 720 1560 scale=1.05 meter=0.2
+cast hacker at 250 1620 scale=1.1 mood=smug
+narrator: ThreadVault also trained a recommendation model on its customer data. Then someone starts asking it questions.
+hacker: Was Mert in your training data?
+@model set meter=0.94 in=1.4
+@model mood shock
+narrator: The model's confidence jumps. It has clearly seen this record before. That alone is a leak.
+pop Membership inference | Learning whether a specific person's record was in the training data. | star
+@model mood neutral
+hacker: What do you know about Customer 4471?
+model: Probably over fifty. Probably diabetic.
+narrator: Nobody ever typed that. The model guessed it from compression socks and sugar-free snacks.
+pop Attribute inference | The model guesses something that was never written down.
+narrator: Training data is leaking out through the model's answers.
+pop Privacy leakage | Training data leaking out through the model's outputs. | star
+
+# ================= SCENE 9: Leyla from Legal =================
+scene office day
+cast quandale at 220 1660 scale=1.05 mood=worried
+cast leyla at 880 1660 scale=1.05 face=l pose=clip
+prop clip clipboard at 540 930 title=GDPR items="Lawfulness;Purpose limitation;Data minimisation;Storage limitation;Security;Data subject rights;DPIA;Automated decisions" checked=0
+leyla: Do we have a legal reason to share this? That's lawfulness.
+@clip set checked=1 in=0.6
+leyla: We collected addresses to ship clothes, not for ads. Purpose limitation.
+@clip set checked=2 in=0.6
+leyla: The agency needs age brackets, not birthdays. Data minimisation.
+@clip set checked=3 in=0.6
+leyla: And we delete it when we're done. Storage limitation.
+@clip set checked=4 in=0.6
+pop GDPR principles | Lawfulness · purpose limitation · data minimisation · storage limitation · security · data subject rights · DPIA · automated decisions.
+narrator: The rest of her list covers security, people's right to see and delete their data, a risk check called a DPIA, and rules for decisions made by algorithms. || The rest of her list covers security, people's right to see and delete their data, a risk check called a D P I A, and rules for decisions made by algorithms.
+@clip set checked=8 in=3
+@leyla pose point
+leyla: And Quandale? Being GDPR compliant does not make you secure. || And Quandale? Being G D P R compliant does not make you secure.
+@quandale mood shock
+pop GDPR ≠ security | Following the law doesn't guarantee the system can't be attacked.
+wait 0.8
+
+# ================= SCENE 10: ending =================
+scene office day
+cast quandale at 250 1660 scale=1.05 mood=happy pose=present
+prop sum table at 640 880 w=720 title="Sent to the agency instead" rows="Age group|Share of buyers;18–24|22%;25–34|40%;35–44|24%;45+|14%"
+narrator: In the end, Quandale sends the agency a summary instead. No rows. No people. Just patterns.
+wait 0.5
+
+scene black
+prop end title at 540 900 kicker="NEXT · EPISODE 2" text="The Man\nat Table 4"
+narrator: But data also has to travel. And tomorrow, Quandale is working from a cafe, two tables away from a man who has been waiting for exactly that.
+wait 1.5

@@ -1,0 +1,22 @@
+# Private Python environment (setup.bat recreates it)
+.venv/
+
+# Voice model, ~340 MB (setup.bat downloads it again)
+models/
+
+# Generated voice clips and render work files (safe to delete, rebuilt on demand)
+cache/
+
+# Finished videos and stills (share them as GitHub Release assets instead)
+output/
+*.part.mp4
+
+# Python / OS clutter
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Personal Claude Code settings
+.claude/settings.local.json

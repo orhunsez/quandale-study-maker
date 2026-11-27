@@ -1,0 +1,191 @@
+# EPISODE 2 - The Man at Table 4  (cryptography, SSL/TLS, protocol attacks)
+# Edit freely: see README.md for every command. Lines starting with # are notes.
+title The Man at Table 4
+episode 2
+
+# ---- voices ----
+voice narrator af_heart
+voice quandale am_puck
+voice vex am_onyx
+voice server bm_george
+name vex VEX
+name server THREADVAULT SERVER
+
+# ---- looks ----
+look quandale type=person hair=puffs skin=#8a5a3b shirt=#f5b83d pants=#2b2d52 glasses=1
+look vex type=person hair=hood shirt=#2a2f4f skin=#b07a55
+look server type=robot col=#6bd3ff label=Server
+
+# ================= SCENE 1: the cafe =================
+scene cafe
+cast quandale at 300 1640 scale=1.05 pose=type
+prop t1 desk at 300 1640 z=3 scale=0.6
+prop lap laptop at 300 1450 z=4 scale=0.55
+cast vex at 830 1640 scale=1.05 face=l mood=smug
+prop t4 desk at 830 1640 z=3 scale=0.6
+prop four label at 830 1330 text="Table 4" col=#ffbe46 size=30 z=5
+prop lap2 laptop at 790 1450 z=4 scale=0.5
+prop lap3 laptop at 880 1455 z=4 scale=0.45
+narrator: Quandale is working from a cafe today. He's sending a batch of customer refunds to the ThreadVault server, over the cafe's free wifi.
+narrator: At table four sits a man with two laptops. His name is Vex. He's on the same wifi.
+vex: Free wifi. My favourite kind.
+@quandale mood worried
+narrator: Before we see what Vex tries, ask what security is actually for. Three things.
+prop c1 label at 540 760 text=Confidentiality col=#ff8fa3 size=40
+pop Confidentiality | Prevent unauthorized reading.
+narrator: Nobody else can read the message.
+prop c2 label at 540 870 text=Integrity col=#7cf0b0 size=40
+pop Integrity | Detect unauthorized changes.
+narrator: Nobody can change it without being noticed.
+prop c3 label at 540 980 text=Authentication col=#6bd3ff size=40
+pop Authentication | Verify who you are talking to.
+narrator: And you know who is on the other end.
+
+scene void red
+prop ttl title at 540 900 kicker="EPISODE 2" text="The Man\nat Table 4"
+wait 2.6
+
+# ================= SCENE 2: one key =================
+scene void purple
+cast quandale at 200 1640 scale=0.9 pose=hold
+cast server at 880 1600 scale=0.7
+prop lk lock at 540 1000 open=1 scale=0.9
+prop k1 key at 230 1160 scale=0.5
+narrator: The simplest way to lock a message: one key. The same key locks it and unlocks it.
+@lk set open=0 in=0.6
+pop Symmetric encryption | One shared key locks and unlocks. Fast, but you have to share the key somehow. | star
+narrator: The standard version of this is called AES. It's very fast, which makes it perfect for big amounts of data. || The standard version of this is called A E S. It's very fast, which makes it perfect for big amounts of data.
+pop AES | The standard symmetric algorithm (NIST FIPS 197). Fast, used for bulk data. | star
+quandale: Great. So I just send the server a copy of my key.
+@k1 move 700 1160 2.0
+cast vex at 540 1700 scale=0.8 face=l mood=smug
+prop k2 key at 540 1160 scale=0.5 col=#ff5d6c
+@k2 hide 0
+@k2 show 0.3 +1.0
+@k2 move 380 1300 0.8 +1.4
+vex: Thanks. I'll make a copy on the way.
+narrator: That's the flaw. If the key has to travel, anyone in the middle can copy it.
+
+# ================= SCENE 3: open padlocks =================
+scene void teal
+cast server at 820 1600 scale=0.75 mood=happy
+prop sk key at 820 900 scale=0.55 col=#7cf0b0
+prop o1 lock at 200 1050 open=1 scale=0.55
+prop o2 lock at 400 1050 open=1 scale=0.55
+prop o3 lock at 300 1300 open=1 scale=0.55
+narrator: Here's the clever fix. The server mails out thousands of open padlocks. Anyone can snap one shut. But only the server has the key that opens them.
+server: Take a padlock. Lock your message. Only I can open it.
+@o1 set open=0 in=0.5
+@o2 set open=0 in=0.5 +0.4
+@o3 set open=0 in=0.5 +0.8
+pop Asymmetric encryption | A public key locks, a private key unlocks. Slower, but no secret key has to travel. | star
+narrator: The padlock is the public key. The key the server keeps is the private key. The classic algorithm for this is RSA. || The padlock is the public key. The key the server keeps is the private key. The classic algorithm for this is R S A.
+pop RSA | The classic asymmetric algorithm (PKCS #1, RFC 8017). | star
+narrator: Why did this idea take over? The web. You and an online shop's server have never met, and you can't hand each other a key in person.
+pop Why asymmetric spread | On the web, strangers must talk securely without ever meeting. | star
+
+# ================= SCENE 4: primes =================
+scene void gold
+prop m1 text at 540 820 text="61 × 53 = ?" size=110 col=#ffffff
+narrator: Why does this work? Prime numbers. Multiply two primes: easy.
+@m1 set text="61 × 53 = 3233"
+wait 0.6
+prop m2 text at 540 1060 text="3233 = ? × ?" size=110 col=#ffbe46
+narrator: Now go backwards. Which two primes make 3233? Much harder. || Now go backwards. Which two primes make thirty-two thirty-three? Much harder.
+prop m3 label at 540 1300 text="Real keys: ~600 digits" col=#ff8fa3 size=44
+narrator: Real keys use numbers with hundreds of digits. Multiplying takes a millisecond. Splitting them back would take longer than the age of the universe.
+pop Prime numbers (RSA) | Multiplying two huge primes is easy; factoring the product back is practically impossible. | star
+narrator: A related idea from 1976, Diffie-Hellman, lets two people agree on a secret over an open line. It relies on a similar one-way problem, called the discrete logarithm. || A related idea from nineteen seventy-six, Diffie Hellman, lets two people agree on a secret over an open line. It relies on a similar one-way problem, called the discrete logarithm.
+pop Diffie-Hellman | 1976: two parties agree on a shared secret over an open channel.
+
+# ================= SCENE 5: the padlock icon =================
+scene void purple
+prop bar panel at 540 790 w=900 h=150 title="https://threadvault.com" text="Secure connection" acc=#7cf0b0
+prop lk lock at 150 790 scale=0.35 z=3
+narrator: You use all of this every day. The little padlock in your browser is SSL, or its modern replacement, TLS. || You use all of this every day. The little padlock in your browser is S S L, or its modern replacement, T L S.
+pop SSL / TLS | Protocols that protect data in transit. TLS replaced SSL, which is now outdated (TLS 1.3 = RFC 8446). | star
+prop hs table at 540 1180 w=900 h=330 title="The handshake" rows="Step 1|Asymmetric (RSA-style): agree on a session key;Step 2|Symmetric (AES): carry all the data, fast"
+narrator: TLS uses both kinds. The slow asymmetric part sets up the connection and agrees on a fresh key. Then fast symmetric encryption carries the actual data.
+pop Hybrid handshake | Asymmetric crypto sets up the session, then symmetric crypto carries the data.
+narrator: And a certificate proves the padlock really belongs to ThreadVault, and not to someone pretending.
+pop Certificate | Proof that a public key really belongs to that server.
+
+scene void teal
+prop cmp table at 540 960 w=980 h=560 acc=#ffbe46 title="AES vs RSA" rows="|AES|RSA;Type|symmetric|asymmetric;Keys|one shared key|public + private key;Speed|fast|slow;Used for|bulk data|key exchange, signatures"
+narrator: Here's the cheat sheet. AES: one key, fast, for bulk data. RSA: two keys, slow, for exchanging keys and proving identity. || Here's the cheat sheet. A E S: one key, fast, for bulk data. R S A: two keys, slow, for exchanging keys and proving identity.
+pop AES vs RSA | AES: symmetric, fast, bulk data. RSA: asymmetric, slower, key exchange and trust. | star
+narrator: One open question from class: your notes say there are three encryption algorithms, but not which three. A common list is symmetric, asymmetric, and hashing. Check with a classmate.
+pop "3 encryption algorithms" | Unconfirmed: your notes say 3 but not which. Common list: symmetric, asymmetric, hashing. | star
+
+# ================= SCENE 6: trick 1, man in the middle =================
+scene cafe
+cast quandale at 200 1640 scale=0.95 pose=type mood=happy
+cast vex at 540 1660 scale=0.95 mood=smug
+cast server at 880 1600 scale=0.65
+prop real lock at 880 900 open=1 scale=0.5 col=#7cf0b0
+narrator: Back at the cafe. Vex has three tricks. Trick one.
+@real move 540 900 1.0
+wait 1.0
+@real hide 0.3
+prop fake lock at 540 900 open=1 scale=0.5 col=#ff5d6c
+@fake move 200 900 1.0 +0.3
+vex: When the server sends its padlock, I keep it, and send Quandale my own.
+@fake set open=0 in=0.5
+narrator: Quandale locks his refund file with Vex's padlock, and sends it. Vex opens it, reads it, locks it again with the real padlock, and passes it on. Nobody notices.
+pop Man-in-the-middle | The attacker swaps in their own public key, so you encrypt for them.
+@quandale mood shock
+narrator: The math was never broken. The defense is checking the certificate: is this padlock really the server's?
+
+# ================= SCENE 7: trick 2, downgrade =================
+scene cafe
+cast quandale at 200 1640 scale=0.95 pose=type
+cast vex at 540 1660 scale=0.95 mood=smug pose=point
+cast server at 880 1600 scale=0.65
+prop strong label at 540 820 text="TLS 1.3 · strong" col=#7cf0b0 size=44
+narrator: Trick two. Before they talk, both sides agree on which encryption to use.
+vex: Psst. He only speaks the old version. Use the weak one.
+@strong set text="old SSL · weak" col=#ff5d6c
+narrator: Vex whispers to both sides. They settle on old, weak encryption that Vex knows how to break.
+pop Downgrade attack | The attacker forces both sides to pick weaker crypto.
+narrator: The defense: protect the negotiation itself, so any change to it is detected.
+
+# ================= SCENE 8: trick 3, replay =================
+scene cafe
+cast quandale at 200 1640 scale=0.95 pose=type mood=happy
+cast vex at 540 1660 scale=0.95 mood=smug
+cast server at 880 1600 scale=0.65
+prop msg panel at 540 820 w=620 h=170 title="Encrypted message" text="refund 500 TL → Vex's account ×1" acc=#ffbe46
+narrator: Trick three. Vex can't read this message. But he records it.
+@msg set text="refund 500 TL → Vex's account ×20" +1.2
+@server mood happy
+vex: I don't need to read it. I just play it again. Twenty times.
+narrator: The server sees a valid message, twenty times. It pays twenty times.
+pop Replay attack | The attacker re-sends a recorded, valid message later.
+@quandale mood shock
+@server mood shock
+narrator: The defense is a nonce: a fresh one-time number in every session. An old recording carries an old number, and gets rejected.
+pop Nonce | A fresh one-time value that makes recorded messages useless.
+
+# ================= SCENE 9: the lesson =================
+scene void purple
+prop paper panel at 540 840 w=900 h=300 title="Finite-State Analysis of SSL 3.0 · USENIX Security 1998" acc=#a78bfa text="The *Murphi* model checker tries every possible run of the protocol.\nIt found weaknesses, even with strong ciphers."
+narrator: In 1998, researchers fed the SSL 3.0 protocol into a model checker called Murphi. It tried every possible exchange, looking for runs where an attacker wins. || In nineteen ninety-eight, researchers fed the S S L three point oh protocol into a model checker called Murphy. It tried every possible exchange, looking for runs where an attacker wins.
+pop Murphi / SSL 3.0 analysis | A model checker used to test SSL 3.0 protocol runs (USENIX 1998).
+narrator: All three of Vex's tricks worked without breaking AES or RSA. So remember this sentence.
+prop big text at 540 1250 text="Strong encryption alone\ndoesn't make a protocol secure." size=56 col=#ffbe46
+wait 0.8
+pop Protocol lesson | Strong encryption alone doesn't make a protocol secure.
+wait 1.0
+
+# ================= ending =================
+scene cafe
+cast quandale at 300 1640 scale=1.05 pose=think mood=think
+cast server at 800 1600 scale=0.7
+quandale: So TLS protects my data on the way. But once it arrives, the server unlocks it, and reads everything.
+server: Of course. I can't calculate anything on a locked box.
+pop TLS limit | TLS protects data while it travels; the server still needs plaintext to compute.
+
+scene black
+prop end title at 540 900 kicker="NEXT · EPISODE 3" text="The\nGlovebox"
+narrator: Or can it? Next time, a hospital asks ThreadVault to do math on data that nobody is allowed to see.
+wait 1.5

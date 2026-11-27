@@ -1,0 +1,144 @@
+# EPISODE 3 - The Glovebox  (homomorphic encryption)
+# Edit freely: see README.md for every command. Lines starting with # are notes.
+title The Glovebox
+episode 3
+
+# ---- voices ----
+voice narrator af_heart
+voice quandale am_puck
+voice doctor bf_isabella
+voice deniz am_fenrir
+voice cloud bm_george
+name doctor DR. AYDIN (EGE HEALTH)
+name cloud THREADVAULT CLOUD
+
+# ---- looks ----
+look quandale type=person hair=puffs skin=#8a5a3b shirt=#f5b83d pants=#2b2d52 glasses=1
+look deniz type=person hair=short haircol=#2a1d14 skin=#d9a066 shirt=#3d7ea6 beard=1
+look doctor type=person hair=long haircol=#3a2418 skin=#d8a47f shirt=#f2f5fb pants=#4a6b8a badge=MD
+look cloud type=robot col=#6bd3ff label=Cloud
+
+# ================= SCENE 1: the request =================
+scene office day
+cast quandale at 230 1660 scale=1.05 mood=happy
+cast doctor at 850 1660 scale=1.05 face=l
+narrator: A hospital, Ege Health, wants to work with ThreadVault. Dr. Aydin has a request.
+doctor: Our patients wear FitWear watches. We want your cloud to calculate a heart-risk score for each patient.
+quandale: Easy. Send us the heart data.
+@doctor pose stop
+doctor: One condition. Nobody at ThreadVault may see a single heartbeat. Not you, not your servers.
+@quandale mood think
+@quandale pose think
+quandale: But the server has to read the data to calculate anything. That's how computers work.
+narrator: Last episode, TLS protected data on the way. But at the server, it gets unlocked. Here, it's never allowed to be unlocked.
+
+scene void gold
+prop ttl title at 540 900 kicker="EPISODE 3" text="The\nGlovebox"
+wait 2.6
+
+# ================= SCENE 2: the glovebox =================
+scene void gold
+prop box panel at 540 1050 w=760 h=520 title="Sealed glovebox" acc=#ffbe46 text="" z=0
+prop gold glow at 540 1100 r=140 col=#ffbe46 a=0.7
+prop g1 label at 330 1380 text=glove col=#c9cfe3 size=30
+prop g2 label at 750 1380 text=glove col=#c9cfe3 size=30
+narrator: Picture a jeweller's glovebox. A sealed glass box, with rubber gloves built into the sides.
+narrator: Workers reach in and shape the gold, without ever touching it. And only the owner has the key to open the box.
+pop Homomorphic encryption (HE) | Compute on encrypted data, and decrypt only the result. | star
+narrator: Homomorphic encryption is a glovebox for data. The cloud computes on it, while it stays locked.
+
+# ================= SCENE 3: the math moment =================
+scene void purple
+cast cloud at 540 1620 scale=0.75 mood=neutral
+prop b1 lock at 220 820 scale=0.55 col=#7cf0b0
+prop n1 label at 220 960 text="Enc(5)" size=36 col=#7cf0b0
+prop b2 lock at 860 820 scale=0.55 col=#7cf0b0
+prop n2 label at 860 960 text="Enc(3)" size=36 col=#7cf0b0
+narrator: Here's the magic in one line. Take the number 5 and lock it. Take 3 and lock it. || Here's the magic in one line. Take the number five and lock it. Take three and lock it.
+pop Ciphertext | Encrypted data. It looks like random noise.
+@b1 move 470 1150 1.0
+@n1 hide 0.3
+@b2 move 610 1150 1.0
+@n2 hide 0.3
+cloud: I can't open either box. But I can add them.
+@b1 hide 0.3
+@b2 hide 0.3
+prop b3 lock at 540 1150 scale=0.65 col=#ffbe46
+@b3 move 540 860 1.0 +0.3
+prop n3 label at 540 1000 text="Enc(8)" size=40 col=#ffbe46
+narrator: Out comes a new locked box. Only the hospital can open it.
+@b3 set open=1 in=0.6
+@n3 set text="8" +0.6
+narrator: Inside: eight. The cloud added numbers it never saw.
+pop Enc(5) + Enc(3) = Enc(8) | Math on ciphertexts gives the encrypted answer.
+
+scene void teal
+prop steps table at 540 980 w=960 h=520 acc=#7cf0b0 title="Homomorphic encryption in four steps" rows="1|The data owner encrypts the input;2|The server computes on the ciphertext;3|The result stays encrypted;4|Only the key holder decrypts it"
+narrator: So the recipe has four steps. The owner encrypts. The server computes on the ciphertext. The result stays encrypted. And only the key holder decrypts it.
+pop HE four steps | Encrypt → compute on ciphertext → result stays encrypted → only the key holder decrypts.
+
+# ================= SCENE 4: three levels =================
+scene void purple
+prop lv1 label at 540 780 text="PHE · one operation" col=#7cf0b0 size=46
+narrator: Not every glovebox can do everything. There are three levels, like difficulty settings in a game.
+narrator: Level one, partially homomorphic. One kind of operation only, for example only addition, or only multiplication.
+pop PHE | Partially homomorphic encryption: supports one operation only. | star
+prop lv2 label at 540 960 text="SHE · several, limited depth" col=#ffbe46 size=46
+narrator: Level two, somewhat homomorphic. Several operations, but only a limited number in a row before the result gets too noisy.
+pop SHE | Somewhat homomorphic encryption: several operations, limited depth. | star
+prop lv3 label at 540 1140 text="FHE · anything (Gentry, 2009)" col=#ff8fa3 size=46
+narrator: Level three, fully homomorphic. Any computation at all. It was first shown possible by Craig Gentry in 2009. And it's very, very slow. || Level three, fully homomorphic. Any computation at all. It was first shown possible by Craig Gentry in two thousand nine. And it's very, very slow.
+pop FHE | Fully homomorphic encryption: any computation, but very costly (Gentry, 2009). | star
+
+# ================= SCENE 5: AI in the glovebox =================
+scene office day
+cast doctor at 820 1660 scale=1.05 face=l pose=point
+cast quandale at 240 1660 scale=1.05 mood=shock
+doctor: Good. Now, instead of one score, can you run our whole AI model on the encrypted data?
+narrator: That's called encrypted inference. The model runs on locked input, and only the hospital can read the prediction.
+pop Encrypted inference | A cloud model runs on encrypted input; only the key holder can read the output.
+
+scene void teal
+prop p1 panel at 540 820 w=900 h=180 title="CryptoNets · 2016" acc=#6bd3ff text="Neural networks applied to *encrypted data*"
+narrator: In 2016, CryptoNets showed a neural network could make predictions on encrypted data. || In twenty sixteen, CryptoNets showed a neural network could make predictions on encrypted data.
+pop CryptoNets | 2016: neural networks applied to encrypted data.
+prop p2 panel at 540 1080 w=900 h=180 title="EncryptedLLM · ICML 2025" acc=#a78bfa text="*GPU-accelerated FHE* for large language model inference"
+narrator: In 2025, EncryptedLLM used graphics cards to run language models under fully homomorphic encryption. || In twenty twenty-five, Encrypted L L M used graphics cards to run language models under fully homomorphic encryption.
+pop EncryptedLLM | ICML 2025: GPU-accelerated FHE for LLM inference.
+narrator: You can even train a model on encrypted data. But it costs a lot, and the model's quality can drop.
+pop Training on encrypted data | Possible, but the cost is high and quality may drop. | star
+
+# ================= SCENE 6: the bill =================
+scene office night
+cast quandale at 540 1600 pose=type scale=1.3 mood=happy
+prop desk desk at 540 1580 z=3
+prop lap laptop at 520 1270 z=4 scale=0.85
+prop run table at 540 820 w=880 h=280 acc=#ff5d6c title="Heart-risk model · same job" rows="Plain data|done in milliseconds;Encrypted|still running..."
+narrator: Quandale presses Run.
+wait 1.5
+@quandale mood worried
+narrator: The same job that took milliseconds on plain data crawls along under encryption.
+@quandale mood sad
+cast deniz at 1250 1700 scale=0.95 face=l
+@deniz walk 900 1700 1.2
+deniz: There's your bill. Huge compute, huge memory.
+narrator: And there's a deeper problem. Encryption handles addition and multiplication. But AI models also use curves, like activation functions. Those have to be approximated, and approximations lose accuracy.
+pop HE challenges | Heavy compute and memory; nonlinear functions need approximations; bigger models blow up runtime. | star
+
+# ================= SCENE 7: the thread =================
+scene void teal
+prop a label at 230 800 text="Machine learning" col=#6bd3ff size=36
+prop b label at 540 940 text="Unlearning" col=#ffbe46 size=36
+prop c label at 850 800 text="Homomorphic enc." col=#a78bfa size=36
+prop leak label at 540 1260 text="Data leaks somehow" col=#ff5d6c size=48
+prop ar1 arrow at 260 860 dx=200 dy=330 col=#ffffff
+prop ar2 arrow at 540 1000 dx=0 dy=190 col=#ffffff
+prop ar3 arrow at 820 860 dx=-200 dy=330 col=#ffffff
+narrator: Your professor pointed out a thread through the whole course. Machine learning, machine unlearning, and homomorphic encryption all fight the same enemy. Somewhere, somehow, data leaks.
+pop Common thread | ML, unlearning and HE share one risk: data can leak somewhere. | star
+wait 0.8
+
+scene black
+prop end title at 540 900 kicker="NEXT · EPISODE 4" text="The FitWear\nDeal"
+narrator: Encryption is one tool. Next time, the hospital opens the whole toolbox, and the rules get stricter.
+wait 1.5

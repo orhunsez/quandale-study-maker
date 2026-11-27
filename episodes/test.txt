@@ -1,0 +1,30 @@
+# Look test: about 12 seconds.
+title The Name That Wasn't There
+episode 1
+voice narrator af_heart
+voice quandale am_puck
+voice kaya af_bella
+name kaya MS. KAYA
+look quandale type=person hair=puffs skin=#8a5a3b shirt=#f5b83d pants=#2b2d52 glasses=1
+
+scene office night
+cast quandale at 540 1600 pose=type scale=1.3
+prop desk desk at 540 1580 z=3
+prop lap laptop at 520 1270 z=4 scale=0.85
+prop phone phone at 830 1215 z=5 scale=0.9
+@phone shake 0.8
+@phone set from="Ms. Kaya" msg="The agency needs our customer data by 9 am. *Make it anonymous.* Thx!" mx=-600 my=-760 +0.3
+@quandale pose phone +0.4
+@quandale mood think +0.4
+kaya: The agency needs our customer data by nine. Make it anonymous. Thanks!
+@quandale mood happy
+@quandale pose point
+quandale: Easy. Give me ten minutes.
+
+scene void purple
+prop row cubes at 540 1000 labels="Name,Phone,Email,National ID,Birth date,Age,District,Purchases,Address"
+@row set spread=1 in=1.4 +0.3
+narrator: Every row in his database is a person.
+pop PII | Any data that can identify a person: name, phone, email, ID number, birth date. | star
+@row set glow=1 red="Name,Phone,Email,National ID,Birth date,Address" in=0.5
+narrator: Some of these cubes point straight at them.

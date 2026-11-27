@@ -1,0 +1,4 @@
+numpy
+playwright
+imageio-ffmpeg
+kokoro-onnx

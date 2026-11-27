@@ -1,0 +1,186 @@
+# EPISODE 9 - Forget Me  (machine unlearning)
+# Edit freely: see README.md for every command. Lines starting with # are notes.
+title Forget Me
+episode 9
+
+# ---- voices ----
+voice narrator af_heart
+voice quandale am_puck
+voice ayse af_sarah
+voice leyla bf_emma
+voice deniz am_fenrir
+voice model am_echo
+name ayse AYŞE K.
+name model THREADVAULT AI
+
+# ---- looks ----
+look quandale type=person hair=puffs skin=#8a5a3b shirt=#f5b83d pants=#2b2d52 glasses=1
+look deniz type=person hair=short haircol=#2a1d14 skin=#d9a066 shirt=#3d7ea6 beard=1
+look leyla type=person hair=bun haircol=#2b1b12 skin=#c99572 shirt=#2f3b66 style=suit
+look ayse type=person hair=curly haircol=#3b2314 skin=#e2b08a shirt=#ff8fa3
+look model type=robot col=#7c8cff label="ThreadVault AI"
+
+# ================= SCENE 1: the email =================
+scene office day
+cast quandale at 540 1600 pose=type scale=1.3
+prop desk desk at 540 1580 z=3
+prop lap laptop at 520 1270 z=4 scale=0.85
+prop phone phone at 830 1215 z=5 scale=0.9
+@phone shake 0.8
+@phone set from="Ayşe K." msg="Delete all my data. *And make your AI forget me.*" mx=-600 my=-760 +0.3
+@quandale pose phone +0.4
+ayse: Please delete all my data. And make your AI forget me too.
+@quandale pose type
+@quandale mood happy
+quandale: Easy. Select her rows. Delete. Done.
+@phone hide 0.3
+
+scene server
+cast model at 720 1580 scale=1.0 mood=happy
+cast quandale at 240 1640 scale=1.0 mood=smug
+quandale: Just checking. What do you know about Ayşe K.? || Just checking. What do you know about Aysha K.?
+model: Ayşe K. Lives in Karşıyaka. Size 38 running shoes. Buys something every payday. || Aysha K. Lives in Karshiyaka. Size thirty-eight running shoes. Buys something every payday.
+@quandale mood shock
+narrator: The rows are gone. The model still remembers. It learned from her data months ago, and deleting the file didn't undo that.
+pop Deletion ≠ unlearning | Deleting a file doesn't undo what the model already learned from it. | star
+
+scene void purple
+prop ttl title at 540 900 kicker="EPISODE 9" text="Forget Me"
+wait 2.6
+
+# ================= SCENE 2: the brain library =================
+scene void purple
+cast model at 540 1560 scale=0.9
+prop lib cubes at 540 900 labels="Orders,Reviews,Sizes,Ayşe K.,Returns,Searches" spread=1 cols=3
+narrator: Think of the model as a library where the books melted into the walls. Every customer's data is part of the building now.
+@lib set glow=1 red="Ayşe K." in=0.6
+narrator: Machine unlearning means pulling one person's influence back out, without demolishing the library and building it again.
+pop Machine unlearning | Remove the influence of chosen training data without full retraining. | star
+@lib set drop="Ayşe K."
+narrator: The data to forget is called the forget set. And the gold standard is a model retrained from scratch without it. A good unlearned model should behave just like that one.
+pop Forget set | The data that has to be forgotten.
+pop Retrained reference | The gold standard: a model retrained without the forget set. +3
+prop g1 label at 230 1340 text=Privacy col=#ff8fa3 size=34
+prop g2 label at 540 1340 text=Copyright col=#ffbe46 size=34
+prop g3 label at 850 1340 text=Safety col=#7cf0b0 size=34
+narrator: People want models to forget for three reasons. Privacy, like Ayşe. Copyright, like a book that was used without permission. And safety, for dangerous knowledge. || People want models to forget for three reasons. Privacy, like Aysha. Copyright, like a book that was used without permission. And safety, for dangerous knowledge.
+pop Unlearning goals | Privacy · copyright · safety.
+
+# ================= SCENE 3: the dial =================
+scene void teal
+cast model at 540 1560 scale=0.9 meter=0.1 meterlabel=FORGETTING
+narrator: Forgetting works like a dial.
+model: Ayşe K., Karşıyaka, size 38. || Aysha K., Karshiyaka, size thirty-eight.
+narrator: Turn it too low, and she leaks.
+@model set meter=1 in=1.4
+@model mood shock
+model: Shoes are... purple? What is a customer? I sell... soup.
+narrator: Turn it too high, and the model forgets how to do its job.
+@model set meter=0.5 in=1.0
+@model mood happy
+narrator: The goal is the middle. Forget her, and only her.
+pop Forget–remember trade-off | Forget too little: leakage. Forget too much: a useless model. | star
+
+# ================= SCENE 4: two methods =================
+scene void purple
+prop s1 db at 220 1050 label="Shard 1" col=#6bd3ff w=200
+prop s2 db at 540 1050 label="Shard 2" col=#6bd3ff w=200
+prop s3 db at 860 1050 label="Shard 3" col=#6bd3ff w=200
+narrator: There are two families of methods. The exact way: retrain. Or design the system so retraining is cheap.
+narrator: That's SISA. Split the data into shards, and train a separate small model on each one. || That's Sisa. Split the data into shards, and train a separate small model on each one.
+@s2 set col=#ff5d6c
+prop who label at 540 780 text="Ayşe is in shard 2" col=#ff8fa3 size=36
+narrator: When Ayşe asks to be forgotten, you only retrain the shard that held her data. || When Aysha asks to be forgotten, you only retrain the shard that held her data.
+@s2 set col=#7cf0b0 in=0.6 +1.0
+pop SISA | Shard the data, train separate models, retrain only the shard that's affected.
+pop Exact unlearning | Retrain, or use SISA. Gives a real guarantee. +3
+
+scene void red
+cast model at 540 1560 scale=0.9 mood=angry
+prop ga panel at 540 800 w=920 h=230 title="Approximate unlearning: edit the model you have" acc=#ffbe46 text="*Gradient ascent*: push the model away from the forget data\n*Gradient difference / NPO*: forget, while protecting the rest"
+narrator: The approximate way edits the existing model. Gradient ascent shakes the forget data loose, by making the model worse at it on purpose.
+@model shake 1.2
+pop Approximate unlearning | Edit the existing model instead of retraining. Faster, weaker guarantees.
+narrator: Simple, but it can crack the walls. Gradient difference and NPO try to forget while protecting everything else. || Simple, but it can crack the walls. Gradient difference and N P O try to forget while protecting everything else.
+pop Gradient ascent | Raise the loss on the forget data. Simple, but can damage the model.
+pop Gradient difference / NPO | Forget the target while protecting retained knowledge. +3
+
+# ================= SCENE 5: the inspector =================
+scene office day
+cast leyla at 220 1660 scale=1.0 pose=clip
+prop muse clipboard at 680 1010 title="MUSE checks" items="No verbatim memorization;No knowledge memorization;No privacy leakage;Utility preserved;Scalability;Sustainability" checked=0
+leyla: How do we prove it forgot? With MUSE, a benchmark with six checks. || How do we prove it forgot? With Muse, a benchmark with six checks.
+@muse set checked=3 in=2.0
+leyla: Three are for the data owner. It must not repeat her text word for word, must not answer questions about her, and must not reveal she was ever in the training data.
+@muse set checked=6 in=2.0
+leyla: Three are for the company. The model must stay useful, handle big deletion requests, and keep working after many requests in a row.
+pop MUSE | Six checks: no verbatim, knowledge or privacy leakage · utility · scalability · sustainability.
+narrator: For the privacy check, a membership test should do no better than a coin flip. That means a score around zero point five.
+pop MIA AUC ≈ 0.5 | After unlearning, membership tests should do no better than chance.
+
+scene server
+cast model at 720 1580 scale=1.0 mood=happy
+cast leyla at 240 1660 scale=1.0 mood=think
+leyla: Tell me about Ayşe K. || Tell me about Aysha K.
+model: I cannot provide that information.
+@leyla pose point
+@leyla mood angry
+leyla: That's a refusal. It doesn't prove you forgot anything.
+pop Refusal ≠ forgetting | "I can't provide that" is not proof that the knowledge is gone.
+
+# ================= SCENE 6: the twist =================
+scene void red
+prop later label at 540 760 text="3 months later" col=#ffbe46 size=48
+cast model at 540 1560 scale=0.9 mood=neutral
+prop ft panel at 540 1000 w=820 h=180 title="Routine fine-tune" acc=#6bd3ff text="harmless new product descriptions"
+narrator: Three months later, the team fine-tunes the model on harmless new product descriptions. Nothing about Ayşe. || Three months later, the team fine-tunes the model on harmless new product descriptions. Nothing about Aysha.
+@ft hide 0.4
+model: Ayşe K. Karşıyaka. Size 38. Payday shopper. || Aysha K. Karshiyaka. Size thirty-eight. Payday shopper.
+@model mood shock
+narrator: She's back. The knowledge was never erased. It was only hidden, and a little harmless training jogged its memory.
+pop Relearning | Harmless fine-tuning brings "forgotten" answers back: suppression, not erasure. | star
+
+# ================= SCENE 7: the bigger picture =================
+scene void purple
+prop w1 panel at 540 800 w=920 h=200 title="Dual-use" acc=#ff8fa3 text="The same knowledge can *help or harm*"
+narrator: Unlearning also matters for safety. Some knowledge is dual-use: the same capability that helps a scientist could help an attacker.
+pop Dual-use | The same capability can help or harm.
+prop w2 panel at 540 1070 w=920 h=200 title="WMDP + RMU" acc=#ffbe46 text="*3,668* questions on hazardous knowledge · RMU edits the model's internal representations"
+narrator: A benchmark called WMDP measures hazardous knowledge with 3,668 questions. A method called RMU tries to unlearn it. || A benchmark called W M D P measures hazardous knowledge with three thousand six hundred and sixty-eight questions. A method called R M U tries to unlearn it.
+pop WMDP | A hazardous-knowledge benchmark with 3,668 questions.
+pop RMU | A representation-based unlearning method. +3
+narrator: Meanwhile, the usual safeguards, like safety training, classifiers and monitoring, manage what the model does. Not what it remembers.
+pop Safeguards | Safety training, classifiers, monitoring, access control: they manage behaviour, not stored knowledge.
+
+scene void teal
+prop r1 panel at 540 780 w=920 h=170 title="Mosaic memory · Nature Comms 2026" acc=#6bd3ff text="Similar, not identical, texts still add up to memorization"
+prop r2 panel at 540 990 w=920 h=170 title="Privacy auditing · ICLR 2025" acc=#a78bfa text="Stronger tests for leakage in fine-tuned LLMs"
+prop r3 panel at 540 1200 w=920 h=170 title="DP-Fusion · ICLR 2026" acc=#7cf0b0 text="Token-level differential privacy limits what context leaks"
+narrator: Three recent papers to know by name. Mosaic memory: many similar texts can add up to memorization, even if none is an exact copy. Privacy auditing: stronger leak tests. And DP-Fusion, which limits how much any piece of context can leak. || Three recent papers to know by name. Mosaic memory: many similar texts can add up to memorization, even if none is an exact copy. Privacy auditing: stronger leak tests. And D P Fusion, which limits how much any piece of context can leak.
+pop Mosaic memory | Similar, not identical, training texts still add up to memorization (Nature Comms 2026).
+pop Privacy auditing / DP-Fusion | Stronger leakage tests (ICLR 2025) · token-level DP limiting context influence (ICLR 2026). +4
+
+scene void gold
+prop eq text at 540 900 text="man : woman\n::\nhusband : wife" size=76 col=#ffffff
+narrator: One last term. Your professor mentioned latent reasoning when talking about the midterm. The likely meaning: models reason inside a hidden space of vectors, where man is to woman as husband is to wife. Treat this one as unconfirmed.
+pop Latent reasoning | Likely: reasoning in a hidden vector space (man : woman :: husband : wife). Unconfirmed, ask a classmate. | star
+
+# ================= SCENE 8: finale =================
+scene void teal
+prop a label at 230 800 text="Machine learning" col=#6bd3ff size=36
+prop b label at 540 940 text="Unlearning" col=#ffbe46 size=36
+prop c label at 850 800 text="Homomorphic enc." col=#a78bfa size=36
+prop leak label at 540 1260 text="Data leaks somehow" col=#ff5d6c size=48
+narrator: Nine episodes, one enemy. Whether you train a model, encrypt its inputs, or make it forget, the danger is the same. Data finds a way out.
+pop Common thread | ML, unlearning and HE all fight one enemy: data leaking.
+
+scene office day
+cast quandale at 200 1660 scale=1.0 pose=present mood=happy
+prop sheet table at 650 960 w=820 h=640 acc=#ffbe46 title="Quandale's exam cheat sheet" rows="De-identification|a link back is possible;Anonymization|no link back, ever;Symmetric vs asymmetric|AES one key · RSA two keys;HE|compute on encrypted data;Prod vs dev|always separate;Sandbox|stronger when safeties are off;Deletion|is not unlearning"
+quandale: The whole course on one page. Good luck tomorrow.
+wait 2.5
+
+scene black
+prop end title at 540 900 kicker="QUANDALE SERIES" text="The End"
+narrator: That's the series. Go get that midterm.
+wait 1.5
