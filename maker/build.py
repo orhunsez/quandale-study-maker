@@ -4,7 +4,7 @@ Usage:  python maker/build.py episodes/ep01.txt [--preview] [--voice kokoro|sapi
                                             [--still 12.5] [--from 10 --to 40] [--workers 2] [--no-music]
 Everything runs on this computer. While rendering, the browser is blocked from the internet.
 """
-import argparse, hashlib, json, math, os, re, shlex, shutil, subprocess, sys, tempfile, time, wave
+import argparse, contextlib, hashlib, json, math, os, re, shlex, shutil, subprocess, sys, tempfile, time, wave
 from pathlib import Path
 import numpy as np
 
@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "maker" / "engine" / "index.html"
 CACHE, OUT, MODELS = ROOT / "cache", ROOT / "output", ROOT / "models"
 SR, W, H = 24000, 1080, 1920
+NUM = r"-?\d+(\.\d+)?"
 DEFAULT_COLORS = ["#ffbe46", "#5ad6c8", "#ff8fa3", "#a78bfa", "#7cf0b0", "#6bd3ff", "#ff9f68", "#f5f5f5"]
 
 
@@ -31,16 +32,13 @@ def ffmpeg_exe():
 
 
 def conv(v):
-    try:
-        return float(v) if re.fullmatch(r"-?\d+(\.\d+)?", v) else v
-    except Exception:
-        return v
+    return float(v) if re.fullmatch(NUM, v) else v
 
 
 def kv_and_rest(tokens):
     kv, rest = {}, []
     for tk in tokens:
-        if "=" in tk and re.match(r"^[A-Za-z_]\w*=", tk):
+        if re.match(r"[A-Za-z_]\w*=", tk):
             k, v = tk.split("=", 1)
             kv[k] = conv(v)
         else:
@@ -82,7 +80,7 @@ def parse(path):
                 kv, r = kv_and_rest(shlex.split(rest))
                 ident, r = r[0], r[1:]
                 typ = None
-                if r and not re.fullmatch(r"-?\d+(\.\d+)?", r[0]) and r[0] != "at":
+                if r and not re.fullmatch(NUM, r[0]) and r[0] != "at":
                     typ, r = r[0], r[1:]
                 r = [x for x in r if x != "at"]
                 items.append((head, no, ident, typ, float(r[0]), float(r[1]), kv))
@@ -328,22 +326,29 @@ def mix_audio(tl, clips, music=True):
 
 
 # ---------------------------------------------------------------- rendering
-def render_chunk(job):
-    idx, f0, f1, fps, scale, tl_file, seg = job
+@contextlib.contextmanager
+def engine_page(tl_file, scale=1):
+    """Headless Chromium with the engine loaded and the timeline in it, cut off from the internet."""
     from playwright.sync_api import sync_playwright
-    ff = ffmpeg_exe()
-    tmp = str(seg) + ".part.mp4"
-    cmd = [ff, "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(fps), tmp]
     tl = json.loads(Path(tl_file).read_text(encoding="utf-8"))
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         ctx = br.new_context(viewport={"width": W, "height": H}, device_scale_factor=scale)
-        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())  # no internet
+        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
         page = ctx.new_page()
         page.goto(ENGINE.as_uri())
         page.evaluate("tl => load(tl)", tl)
         page.evaluate("document.fonts.ready.then(() => true)")
+        yield page
+        br.close()
+
+
+def render_chunk(job):
+    idx, f0, f1, fps, scale, tl_file, seg = job
+    tmp = str(seg) + ".part.mp4"
+    cmd = [ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(fps), tmp]
+    with engine_page(tl_file, scale) as page:
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         t0 = time.time()
         for f in range(f0, f1):
@@ -355,7 +360,6 @@ def render_chunk(job):
                 print(f"  rendering... {100 * done / (f1 - f0):4.0f}%  (about {eta / 60:.1f} min left)", flush=True)
         proc.stdin.close()
         rc = proc.wait()
-        br.close()
     if rc != 0:
         raise RuntimeError("ffmpeg failed on a chunk")
     os.replace(tmp, seg)
@@ -363,19 +367,9 @@ def render_chunk(job):
 
 
 def still(tl_file, t, out_png):
-    from playwright.sync_api import sync_playwright
-    tl = json.loads(Path(tl_file).read_text(encoding="utf-8"))
-    with sync_playwright() as pw:
-        br = pw.chromium.launch()
-        ctx = br.new_context(viewport={"width": W, "height": H})
-        ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
-        page = ctx.new_page()
-        page.goto(ENGINE.as_uri())
-        page.evaluate("tl => load(tl)", tl)
-        page.evaluate("document.fonts.ready.then(() => true)")
+    with engine_page(tl_file) as page:
         page.evaluate("t => renderAt(t)", t)
         page.screenshot(path=str(out_png))
-        br.close()
 
 
 def main():
@@ -398,7 +392,7 @@ def main():
     if not src.exists():
         die(f"script not found: {a.script}")
     OUT.mkdir(exist_ok=True)
-    work = ROOT / "cache" / ("work_" + src.stem)
+    work = CACHE / ("work_" + src.stem)
     work.mkdir(parents=True, exist_ok=True)
 
     print(f"Reading {src.name}")
